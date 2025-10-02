@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini CRM — Dashboard en JavaScript</title>
+  <meta name="description" content="Dashboard tipo mini-CRM en JavaScript puro con Tailwind: login simulado, tabla de clientes con CRUD, filtros, ordenamiento, gráficos y exportar CSV (localStorage)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif; }
+    .container { max-width: 1200px; }
+    dialog::backdrop { background: rgba(0,0,0,.35); }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900">
+  <!-- Topbar -->
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/80 border-b">
+    <div class="container mx-auto px-4 py-3 flex items-center gap-3">
+      <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-zinc-100" aria-label="Abrir menú">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <h1 class="font-extrabold text-lg">Mini CRM</h1>
+      <div class="ml-auto flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 border rounded-xl px-3 py-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" class="outline-none text-sm w-56" placeholder="Buscar clientes… (nombre, email)"/>
+        </div>
+        <button id="logoutBtn" class="px-3 py-2 rounded-xl border">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4 py-6 grid md:grid-cols-[240px_1fr] gap-6">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="bg-white border rounded-2xl p-4 h-fit md:sticky md:top-20">
+      <p class="text-xs uppercase tracking-widest text-zinc-600 mb-3">Menú</p>
+      <nav class="space-y-1">
+        <a href="#panel" class="block px-3 py-2 rounded-lg bg-black text-white">Panel</a>
+        <a href="#clientes" class="block px-3 py-2 rounded-lg hover:bg-zinc-100">Clientes</a>
+        <a href="#reportes" class="block px-3 py-2 rounded-lg hover:bg-zinc-100">Reportes</a>
+        <a href="#ajustes" class="block px-3 py-2 rounded-lg hover:bg-zinc-100">Ajustes</a>
+      </nav>
+      <hr class="my-4"/>
+      <div class="space-y-2 text-sm">
+        <label class="block">Estado</label>
+        <select id="statusFilter" class="w-full border rounded-xl px-3 py-2 text-sm">
+          <option value="">Todos</option>
+          <option value="Lead">Lead</option>
+          <option value="Cliente">Cliente</option>
+          <option value="Perdido">Perdido</option>
+        </select>
+        <label class="block mt-2">Ordenar por</label>
+        <select id="sortBy" class="w-full border rounded-xl px-3 py-2 text-sm">
+          <option value="created_desc">Fecha (recientes)</option>
+          <option value="created_asc">Fecha (antiguos)</option>
+          <option value="value_desc">Valor (alto→bajo)</option>
+          <option value="value_asc">Valor (bajo→alto)</option>
+          <option value="name_asc">Nombre A–Z</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="space-y-6">
+      <!-- KPI cards -->
+      <section id="panel" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="bg-white border rounded-2xl p-4">
+          <p class="text-xs text-zinc-600">Leads del mes</p>
+          <p id="kpiLeads" class="text-2xl font-extrabold">0</p>
+        </article>
+        <article class="bg-white border rounded-2xl p-4">
+          <p class="text-xs text-zinc-600">Clientes nuevos</p>
+          <p id="kpiNewClients" class="text-2xl font-extrabold">0</p>
+        </article>
+        <article class="bg-white border rounded-2xl p-4">
+          <p class="text-xs text-zinc-600">Ingreso estimado</p>
+          <p id="kpiRevenue" class="text-2xl font-extrabold">$0</p>
+        </article>
+        <article class="bg-white border rounded-2xl p-4">
+          <p class="text-xs text-zinc-600">Tasa de cierre</p>
+          <p id="kpiCloseRate" class="text-2xl font-extrabold">0%</p>
+        </article>
+      </section>
+
+      <!-- Chart -->
+      <section class="bg-white border rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold">Ingresos por mes</h2>
+          <div class="text-sm text-zinc-600">Año actual</div>
+        </div>
+        <canvas id="revenueChart" height="100"></canvas>
+      </section>
+
+      <!-- Clients table -->
+      <section id="clientes" class="bg-white border rounded-2xl p-4">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <h2 class="font-bold mr-auto">Clientes</h2>
+          <button id="addClientBtn" class="px-3 py-2 rounded-xl bg-black text-white">Nuevo</button>
+          <button id="exportBtn" class="px-3 py-2 rounded-xl border">Exportar CSV</button>
+          <label class="px-3 py-2 rounded-xl border cursor-pointer">Importar CSV
+            <input id="importInput" type="file" accept=".csv" class="hidden"/>
+          </label>
+        </div>
+        <div class="overflow-auto">
+          <table class="w-full text-sm border rounded-xl overflow-hidden">
+            <thead class="bg-zinc-50 text-zinc-600">
+              <tr>
+                <th class="text-left p-3">Nombre</th>
+                <th class="text-left p-3">Email</th>
+                <th class="text-left p-3">Estado</th>
+                <th class="text-right p-3">Valor (MXN)</th>
+                <th class="text-left p-3">Creado</th>
+                <th class="text-right p-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTbody"></tbody>
+          </table>
+        </div>
+        <p id="emptyClients" class="hidden text-sm text-zinc-600 mt-3">Sin clientes por ahora. Agrega el primero con el botón "Nuevo".</p>
+      </section>
+
+      <!-- Settings -->
+      <section id="ajustes" class="bg-white border rounded-2xl p-4">
+        <h2 class="font-bold mb-3">Ajustes</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm">IVA (%)</label>
+            <input id="vatInput" type="number" class="mt-1 w-full border rounded-xl px-3 py-2" value="16"/>
+          </div>
+          <div>
+            <label class="text-sm">Moneda (código)</label>
+            <input id="currencyInput" class="mt-1 w-full border rounded-xl px-3 py-2" value="MXN"/>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Login modal (simulado) -->
+  <dialog id="loginDialog" class="rounded-2xl p-0 w-[92vw] max-w-sm">
+    <form method="dialog" class="p-6">
+      <h3 class="text-lg font-bold mb-2">Iniciar sesión</h3>
+      <p class="text-sm text-zinc-600 mb-4">Demo sin backend. Cualquier correo y contraseña funcionan.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="text-sm">Email</label>
+          <input id="loginEmail" type="email" required class="mt-1 w-full border rounded-xl px-3 py-2" placeholder="tu@email.com"/>
+        </div>
+        <div>
+          <label class="text-sm">Contraseña</label>
+          <input id="loginPassword" type="password" required class="mt-1 w-full border rounded-xl px-3 py-2" placeholder="••••••"/>
+        </div>
+        <button class="w-full px-4 py-2 rounded-xl bg-black text-white">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Client modal -->
+  <dialog id="clientDialog" class="rounded-2xl p-0 w-[92vw] max-w-lg">
+    <form id="clientForm" class="p-6">
+      <h3 id="clientDialogTitle" class="text-lg font-bold mb-4">Nuevo cliente</h3>
+      <input type="hidden" id="clientId" />
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm">Nombre</label>
+          <input id="clientName" required class="mt-1 w-full border rounded-xl px-3 py-2"/>
+        </div>
+        <div>
+          <label class="text-sm">Email</label>
+          <input id="clientEmail" type="email" required class="mt-1 w-full border rounded-xl px-3 py-2"/>
+        </div>
+        <div>
+          <label class="text-sm">Estado</label>
+          <select id="clientStatus" class="mt-1 w-full border rounded-xl px-3 py-2">
+            <option>Lead</option>
+            <option>Cliente</option>
+            <option>Perdido</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm">Valor (MXN)</label>
+          <input id="clientValue" type="number" min="0" step="1" class="mt-1 w-full border rounded-xl px-3 py-2" value="0"/>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button type="button" id="clientCancel" class="px-4 py-2 rounded-xl border">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-black text-white">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // ======= Utils =======
+    const currencyFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+    const fmtDate = (d) => new Date(d).toLocaleDateString('es-MX');
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    // ======= State (localStorage) =======
+    const store = {
+      get(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+      },
+      set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    };
+
+    const state = {
+      settings: store.get('crm_settings', { vat: 16, currency: 'MXN' }),
+      clients: store.get('crm_clients', []),
+      session: store.get('crm_session', null),
+      filters: { status: '', sortBy: 'created_desc', q: '' }
+    };
+
+    // Seed demo data if empty
+    if (!state.clients.length) {
+      const now = Date.now();
+      state.clients = [
+        { id: crypto.randomUUID(), name: 'Panadería La Espiga', email: 'contacto@laespiga.mx', status: 'Lead', value: 6500, createdAt: now - 1000*60*60*24*20 },
+        { id: crypto.randomUUID(), name: 'Barbería El Norte', email: 'hola@elnorte.mx', status: 'Cliente', value: 9500, createdAt: now - 1000*60*60*24*15 },
+        { id: crypto.randomUUID(), name: 'Boutique Luna', email: 'ventas@luna.mx', status: 'Cliente', value: 12000, createdAt: now - 1000*60*60*24*9 },
+        { id: crypto.randomUUID(), name: 'Gym Titan', email: 'info@titan.fit', status: 'Perdido', value: 0, createdAt: now - 1000*60*60*24*5 },
+        { id: crypto.randomUUID(), name: 'Café Central', email: 'admin@cafecentral.mx', status: 'Lead', value: 7800, createdAt: now - 1000*60*60*24*3 },
+      ];
+      store.set('crm_clients', state.clients);
+    }
+
+    // ======= Auth (simulada) =======
+    const loginDialog = $('#loginDialog');
+    const logoutBtn = $('#logoutBtn');
+
+    function ensureSession() {
+      if (!state.session) loginDialog.showModal();
+    }
+
+    loginDialog?.addEventListener('close', () => {
+      if (!state.session) {
+        // Si cerró sin loguear, rehacer el modal
+        loginDialog.showModal();
+      }
+    });
+
+    loginDialog?.querySelector('form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('#loginEmail').value.trim();
+      state.session = { email, at: Date.now() };
+      store.set('crm_session', state.session);
+      loginDialog.close();
+      renderAll();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      state.session = null; store.set('crm_session', null); ensureSession();
+    });
+
+    // ======= Sidebar & filters =======
+    const statusFilter = $('#statusFilter');
+    const sortBy = $('#sortBy');
+    const globalSearch = $('#globalSearch');
+
+    [statusFilter, sortBy].forEach(el => el.addEventListener('change', () => { state.filters.status = statusFilter.value; state.filters.sortBy = sortBy.value; renderClients(); renderKPIs(); renderChart(); }));
+    globalSearch.addEventListener('input', () => { state.filters.q = globalSearch.value.toLowerCase(); renderClients(); });
+
+    // ======= Clients CRUD =======
+    const clientsTbody = $('#clientsTbody');
+    const emptyClients = $('#emptyClients');
+    const addClientBtn = $('#addClientBtn');
+    const clientDialog = $('#clientDialog');
+    const clientForm = $('#clientForm');
+
+    addClientBtn.addEventListener('click', () => openClientDialog());
+
+    function openClientDialog(client) {
+      $('#clientDialogTitle').textContent = client ? 'Editar cliente' : 'Nuevo cliente';
+      $('#clientId').value = client?.id || '';
+      $('#clientName').value = client?.name || '';
+      $('#clientEmail').value = client?.email || '';
+      $('#clientStatus').value = client?.status || 'Lead';
+      $('#clientValue').value = client?.value ?? 0;
+      clientDialog.showModal();
+    }
+
+    $('#clientCancel').addEventListener('click', () => clientDialog.close());
+
+    clientForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const payload = {
+        id: $('#clientId').value || crypto.randomUUID(),
+        name: $('#clientName').value.trim(),
+        email: $('#clientEmail').value.trim(),
+        status: $('#clientStatus').value,
+        value: Number($('#clientValue').value || 0),
+        createdAt: $('#clientId').value ? state.clients.find(c=>c.id===$('#clientId').value).createdAt : Date.now()
+      };
+      const exists = state.clients.findIndex(c => c.id === payload.id);
+      if (exists >= 0) state.clients[exists] = payload; else state.clients.unshift(payload);
+      store.set('crm_clients', state.clients);
+      clientDialog.close();
+      renderClients(); renderKPIs(); renderChart();
+    });
+
+    function deleteClient(id) {
+      if (!confirm('¿Eliminar cliente?')) return;
+      state.clients = state.clients.filter(c => c.id !== id);
+      store.set('crm_clients', state.clients);
+      renderClients(); renderKPIs(); renderChart();
+    }
+
+    function filteredSortedClients() {
+      let list = state.clients.filter(c => !state.filters.status || c.status === state.filters.status);
+      if (state.filters.q) {
+        list = list.filter(c => c.name.toLowerCase().includes(state.filters.q) || c.email.toLowerCase().includes(state.filters.q));
+      }
+      switch (state.filters.sortBy) {
+        case 'created_asc': list.sort((a,b)=>a.createdAt-b.createdAt); break;
+        case 'value_desc': list.sort((a,b)=>b.value-a.value); break;
+        case 'value_asc': list.sort((a,b)=>a.value-b.value); break;
+        case 'name_asc': list.sort((a,b)=>a.name.localeCompare(b.name)); break;
+        default: list.sort((a,b)=>b.createdAt-a.createdAt);
+      }
+      return list;
+    }
+
+    function renderClients() {
+      const list = filteredSortedClients();
+      clientsTbody.innerHTML = '';
+      if (!list.length) { emptyClients.classList.remove('hidden'); return; } else emptyClients.classList.add('hidden');
+      list.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-t';
+        tr.innerHTML = `
+          <td class="p-3">${c.name}</td>
+          <td class="p-3">${c.email}</td>
+          <td class="p-3"><span class="px-2 py-1 rounded-lg text-xs border ${c.status==='Cliente'?'bg-green-50 border-green-200':c.status==='Lead'?'bg-amber-50 border-amber-200':'bg-red-50 border-red-200'}">${c.status}</span></td>
+          <td class="p-3 text-right">${c.value.toLocaleString('es-MX')}</td>
+          <td class="p-3">${fmtDate(c.createdAt)}</td>
+          <td class="p-3 text-right space-x-2">
+            <button class="px-3 py-1 rounded-lg border" data-act="edit" data-id="${c.id}">Editar</button>
+            <button class="px-3 py-1 rounded-lg bg-black text-white" data-act="del" data-id="${c.id}">Eliminar</button>
+          </td>`;
+        clientsTbody.appendChild(tr);
+      });
+      // acciones
+      clientsTbody.querySelectorAll('button[data-act="edit"]').forEach(b=> b.addEventListener('click',()=> openClientDialog(state.clients.find(x=>x.id===b.dataset.id))));
+      clientsTbody.querySelectorAll('button[data-act="del"]').forEach(b=> b.addEventListener('click',()=> deleteClient(b.dataset.id)));
+    }
+
+    // ======= KPIs & Chart =======
+    const kpiLeads = $('#kpiLeads');
+    const kpiNewClients = $('#kpiNewClients');
+    const kpiRevenue = $('#kpiRevenue');
+    const kpiCloseRate = $('#kpiCloseRate');
+
+    function computeKPIs() {
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const leads = state.clients.filter(c => c.createdAt >= monthStart && c.status === 'Lead').length;
+      const newClients = state.clients.filter(c => c.createdAt >= monthStart && c.status === 'Cliente').length;
+      const revenue = state.clients.filter(c => c.status === 'Cliente').reduce((s,c)=>s+c.value,0);
+      const closeRate = (state.clients.filter(c=>c.status==='Cliente').length / Math.max(1,state.clients.length)) * 100;
+      return { leads, newClients, revenue, closeRate };
+    }
+
+    function renderKPIs() {
+      const { leads, newClients, revenue, closeRate } = computeKPIs();
+      kpiLeads.textContent = leads;
+      kpiNewClients.textContent = newClients;
+      kpiRevenue.textContent = currencyFmt.format(revenue);
+      kpiCloseRate.textContent = closeRate.toFixed(0) + '%';
+    }
+
+    let revenueChart;
+    function renderChart() {
+      const byMonth = Array.from({length:12}, ()=>0);
+      state.clients.forEach(c => { if (c.status==='Cliente') { const m = new Date(c.createdAt).getMonth(); byMonth[m] += c.value; } });
+      const labels = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const ctx = document.getElementById('revenueChart');
+      if (revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Ingresos', data: byMonth }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => currencyFmt.format(v) } } } } });
+    }
+
+    // ======= Export / Import CSV =======
+    const exportBtn = $('#exportBtn');
+    const importInput = $('#importInput');
+
+    function exportCSV() {
+      const rows = [['id','name','email','status','value','createdAt'], ...state.clients.map(c => [c.id,c.name,c.email,c.status,c.value,c.createdAt])];
+      const csv = rows.map(r => r.map(v => typeof v === 'string' && v.includes(',') ? '"'+v.replaceAll('"','""')+'"' : v).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'clientes.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCSV(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = reader.result.trim();
+        const [header, ...lines] = text.split(/\r?\n/);
+        const cols = header.split(',');
+        const idx = Object.fromEntries(cols.map((c,i)=>[c,i]));
+        const items = lines.map(l => {
+          const parts = l.match(/(\"[^\"]*\"|[^,]+)/g)?.map(s=> s.replaceAll('"','')) || [];
+          return {
+            id: parts[idx.id] || crypto.randomUUID(),
+            name: parts[idx.name] || 'Sin nombre',
+            email: parts[idx.email] || '',
+            status: parts[idx.status] || 'Lead',
+            value: Number(parts[idx.value]||0),
+            createdAt: Number(parts[idx.createdAt]||Date.now())
+          };
+        });
+        // Merge by id
+        const map = new Map(state.clients.map(c=>[c.id,c]));
+        items.forEach(it => map.set(it.id, it));
+        state.clients = Array.from(map.values());
+        store.set('crm_clients', state.clients);
+        renderClients(); renderKPIs(); renderChart();
+      };
+      reader.readAsText(file);
+    }
+
+    exportBtn.addEventListener('click', exportCSV);
+    importInput.addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) importCSV(f); e.target.value = ''; });
+
+    // ======= Settings =======
+    const vatInput = $('#vatInput');
+    const currencyInput = $('#currencyInput');
+    vatInput.addEventListener('input', () => { state.settings.vat = Number(vatInput.value||0); store.set('crm_settings', state.settings); });
+    currencyInput.addEventListener('input', () => { state.settings.currency = currencyInput.value || 'MXN'; store.set('crm_settings', state.settings); });
+
+    // ======= Nav minor UX =======
+    $$('#sidebar a').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth'});}));
+
+    // ======= Init =======
+    function renderAll() { renderClients(); renderKPIs(); renderChart(); }
+    ensureSession();
+    renderAll();
+  </script>
+</body>
+</html>

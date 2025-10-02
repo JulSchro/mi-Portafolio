@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Diego — Desarrollo Web</title>
+    <meta
+      name="description"
+      content="Desarrollador web: páginas modernas, rápidas y optimizadas para negocios locales. Diseño, desarrollo y SEO básico."
+    />
+    <meta name="author" content="Tu Nombre" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --ring: 0 0% 9%;
+      }
+      body {
+        font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      }
+      .container {
+        max-width: 1100px;
+      }
+    </style>
+  </head>
+  <body class="bg-zinc-50 text-zinc-900">
+    <!-- NAVBAR -->
+    <header
+      class="sticky top-0 z-30 backdrop-blur bg-white/70 border-b border-zinc-200"
+    >
+      <nav
+        class="container mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="#inicio" class="font-extrabold text-xl tracking-tight"
+          >Diego.dev</a
+        >
+        <div class="hidden md:flex items-center gap-6">
+          <a href="#servicios" class="hover:opacity-70">Servicios</a>
+          <a href="#portafolio" class="hover:opacity-70">Portafolio</a>
+          <a href="#precios" class="hover:opacity-70">Precios</a>
+          <a href="#contacto" class="hover:opacity-70">Contacto</a>
+        </div>
+        <a
+          href="https://wa.me/528145140161?text=Hola%20Diego%2C%20quiero%20una%20p%C3%A1gina%20web"
+          target="_blank"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black text-white hover:bg-zinc-800 transition"
+        >
+          <span>WhatsApp</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section id="inicio" class="container mx-auto px-4 pt-14 pb-16">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <p class="uppercase tracking-widest text-xs text-zinc-600 mb-2">
+            Desarrollador web
+          </p>
+          <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+            Páginas web modernas que venden
+            <span class="text-zinc-500">para negocios locales</span>
+          </h1>
+          <p class="text-zinc-700 mb-6">
+            Diseño rápido, SEO básico, optimización móvil y conexión a WhatsApp.
+            Entrego sitios claros, veloces y fáciles de administrar.
+          </p>
+          <div class="flex gap-3">
+            <a
+              href="#contacto"
+              class="px-5 py-3 rounded-xl bg-black text-white hover:bg-zinc-800 transition"
+              >Cotizar mi proyecto</a
+            >
+            <a
+              href="#portafolio"
+              class="px-5 py-3 rounded-xl border border-zinc-300 hover:bg-white transition"
+              >Ver trabajos</a
+            >
+          </div>
+          <ul class="mt-6 grid sm:grid-cols-3 gap-3 text-sm text-zinc-700">
+            <li class="p-3 rounded-xl bg-white border">Entrega en 7–10 días</li>
+            <li class="p-3 rounded-xl bg-white border">Hosting y dominio</li>
+            <li class="p-3 rounded-xl bg-white border">
+              Soporte y mantenimiento
+            </li>
+          </ul>
+        </div>
+        <picture
+          class="block aspect-[4/3] rounded-2xl border shadow-inner overflow-hidden"
+        >
+          <source type="image/avif" srcset="/Assets/gatito.jpg" />
+          <source type="image/webp" srcset="/Assets/gatito.jpg" />
+          <img
+            src="/assets/hero-collage.jpg"
+            alt="Collage de proyectos: Tienda, Mini-CRM y Landing"
+            width="1600"
+            height="1200"
+            loading="eager"
+            fetchpriority="high"
+            class="w-full h-full object-cover"
+          />
+        </picture>
+      </div>
+    </section>
+
+    <!-- TRUST / LOGOS -->
+    <section class="bg-white border-y">
+      <div class="container mx-auto px-4 py-8">
+        <p class="text-center text-sm text-zinc-600 mb-5">
+          Tecnologías que uso
+        </p>
+        <div
+          class="grid grid-cols-2 md:grid-cols-6 gap-3 place-items-center opacity-80"
+        >
+          <span>HTML</span><span>CSS</span><span>JavaScript</span
+          ><span>React</span><span>WordPress</span><span>Tailwind</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="servicios" class="container mx-auto px-4 py-16">
+      <h2 class="text-3xl font-bold mb-2">Servicios</h2>
+      <p class="text-zinc-700 mb-8">
+        Elige el plan que mejor se adapte a tu negocio. Todos incluyen diseño
+        responsive, optimización básica de SEO y conexión a WhatsApp.
+      </p>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white border rounded-2xl p-6 shadow-sm">
+          <h3 class="font-bold text-xl mb-2">Landing Express</h3>
+          <p class="text-sm text-zinc-700 mb-4">
+            Una sola página profesional para captar clientes.
+          </p>
+          <ul class="space-y-2 text-sm mb-6">
+            <li>• Sección de servicios y contacto</li>
+            <li>• 1–2 revisiones</li>
+            <li>• Entrega 5–7 días</li>
+          </ul>
+          <div class="flex items-end justify-between">
+            <p class="text-2xl font-extrabold">$X,XXX MXN</p>
+            <a href="#contacto" class="px-4 py-2 rounded-xl bg-black text-white"
+              >Empezar</a
+            >
+          </div>
+        </div>
+        <div class="bg-white border-2 border-black rounded-2xl p-6 shadow">
+          <p class="text-xs uppercase tracking-widest text-zinc-600 mb-1">
+            Más popular
+          </p>
+          <h3 class="font-bold text-xl mb-2">Sitio Negocio</h3>
+          <p class="text-sm text-zinc-700 mb-4">
+            Sitio de 3–5 secciones para presentar tu marca.
+          </p>
+          <ul class="space-y-2 text-sm mb-6">
+            <li>• Portafolio o galería</li>
+            <li>• Blog básico</li>
+            <li>• 3 revisiones</li>
+          </ul>
+          <div class="flex items-end justify-between">
+            <p class="text-2xl font-extrabold">$X,XXX MXN</p>
+            <a href="#contacto" class="px-4 py-2 rounded-xl bg-black text-white"
+              >Empezar</a
+            >
+          </div>
+        </div>
+        <div class="bg-white border rounded-2xl p-6 shadow-sm">
+          <h3 class="font-bold text-xl mb-2">Tienda Online</h3>
+          <p class="text-sm text-zinc-700 mb-4">
+            Catálogo, pagos y gestión básica de productos.
+          </p>
+          <ul class="space-y-2 text-sm mb-6">
+            <li>• Integración a pagos</li>
+            <li>• Carrito y checkout</li>
+            <li>• Capacitación de uso</li>
+          </ul>
+          <div class="flex items-end justify-between">
+            <p class="text-2xl font-extrabold">$XX,XXX MXN</p>
+            <a href="#contacto" class="px-4 py-2 rounded-xl bg-black text-white"
+              >Empezar</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portafolio" class="bg-white border-y">
+      <div class="container mx-auto px-4 py-16">
+        <h2 class="text-3xl font-bold mb-2">Portafolio</h2>
+        <p class="text-zinc-700 mb-8">
+          Algunos proyectos recientes y demos funcionales.
+        </p>
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Reemplaza # por URLs reales -->
+          <a href="/Demos/Carrito.html" target="_blank" class="group block">
+            <div
+              class="aspect-[4/3] rounded-2xl bg-zinc-200 border overflow-hidden"
+            ></div>
+            <p class="mt-2 font-medium group-hover:underline">MiTienda</p>
+          </a>
+          <a href="/Demos/Login.html" target="_blank" class="group block">
+            <div
+              class="aspect-[4/3] rounded-2xl bg-zinc-200 border overflow-hidden"
+            ></div>
+            <p class="mt-2 font-medium group-hover:underline">Mini-CRM</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS & FAQ -->
+    <section class="container mx-auto px-4 py-16">
+      <div class="grid md:grid-cols-2 gap-10">
+        <div>
+          <h2 class="text-3xl font-bold mb-2">Proceso</h2>
+          <ol class="space-y-4 text-zinc-700">
+            <li>
+              <span class="font-semibold">1) Brief:</span> llamada de 15 min
+              para entender tu negocio.
+            </li>
+            <li>
+              <span class="font-semibold">2) Propuesta:</span> boceto +
+              presupuesto cerrado.
+            </li>
+            <li>
+              <span class="font-semibold">3) Desarrollo:</span> iteraciones
+              rápidas con feedback.
+            </li>
+            <li>
+              <span class="font-semibold">4) Lanzamiento:</span> dominio,
+              hosting y analítica.
+            </li>
+            <li>
+              <span class="font-semibold">5) Soporte:</span> ajustes y
+              mantenimiento opcional.
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold mb-2">FAQ</h2>
+          <div class="space-y-4 text-zinc-700">
+            <details class="bg-white border rounded-xl p-4">
+              <summary class="font-semibold cursor-pointer">
+                ¿Incluyes hosting y dominio?
+              </summary>
+              <p class="mt-2">
+                Puedo gestionarlos por ti con costo adicional, o usar tus
+                propios proveedores.
+              </p>
+            </details>
+            <details class="bg-white border rounded-xl p-4">
+              <summary class="font-semibold cursor-pointer">
+                ¿Cuánto tiempo tarda?
+              </summary>
+              <p class="mt-2">
+                Una landing toma 5–7 días; sitios de varias secciones, 7–10
+                días; e-commerce, 2–3 semanas.
+              </p>
+            </details>
+            <details class="bg-white border rounded-xl p-4">
+              <summary class="font-semibold cursor-pointer">
+                ¿Puedo pagar en partes?
+              </summary>
+              <p class="mt-2">Sí, 50% para iniciar y 50% al entregar.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING STRIP -->
+    <section id="precios" class="bg-black text-white">
+      <div
+        class="container mx-auto px-4 py-12 grid md:grid-cols-2 gap-6 items-center"
+      >
+        <div>
+          <h2 class="text-3xl font-bold mb-2">
+            Planes claros, sin letras chiquitas
+          </h2>
+          <p class="text-zinc-300">
+            Cada proyecto incluye optimización móvil, SEO básico y capacitación
+            breve para que administres tu contenido.
+          </p>
+        </div>
+        <div class="flex md:justify-end gap-3">
+          <a
+            href="#contacto"
+            class="px-5 py-3 rounded-xl bg-white text-black font-semibold"
+            >Solicitar cotización</a
+          >
+          <a
+            href="https://wa.me/528145140161"
+            target="_blank"
+            class="px-5 py-3 rounded-xl border border-white/30"
+            >Escríbeme al WhatsApp</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contacto" class="container mx-auto px-4 py-16">
+      <div class="grid md:grid-cols-2 gap-10">
+        <div>
+          <h2 class="text-3xl font-bold mb-2">Hablemos de tu proyecto</h2>
+          <p class="text-zinc-700 mb-4">
+            Completa el formulario o envía un mensaje directo. Respondo el mismo
+            día hábil.
+          </p>
+          <div class="space-y-2 text-zinc-700 text-sm">
+            <p>📧 romerolizarragadiego007@gmail.com</p>
+            <p>📱 +52 81 4514 0161</p>
+            <p>📍 Cd. Madero, Tamaulipas</p>
+          </div>
+        </div>
+        <form
+          id="contactForm"
+          class="bg-white border rounded-2xl p-6 shadow-sm"
+        >
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm">Nombre</label>
+              <input
+                name="name"
+                required
+                class="mt-1 w-full rounded-xl border px-3 py-2"
+                placeholder="Tu nombre"
+              />
+            </div>
+            <div>
+              <label class="text-sm">Email</label>
+              <input
+                name="email"
+                type="email"
+                required
+                class="mt-1 w-full rounded-xl border px-3 py-2"
+                placeholder="tu@email.com"
+              />
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="text-sm">Mensaje</label>
+            <textarea
+              name="message"
+              required
+              rows="5"
+              class="mt-1 w-full rounded-xl border px-3 py-2"
+              placeholder="Cuéntame de tu proyecto"
+            ></textarea>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input type="checkbox" required class="rounded" /> Acepto el aviso
+              de privacidad
+            </label>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-xl bg-black text-white"
+            >
+              Enviar
+            </button>
+          </div>
+          <p id="formMsg" class="mt-3 text-sm"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t">
+      <div
+        class="container mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-600"
+      >
+        <p>
+          © <span id="year"></span> Diego.dev — Todos los derechos reservados
+        </p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="hover:underline">Aviso de privacidad</a>
+          <a href="#" class="hover:underline">Términos</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- JS -->
+    <script>
+      // Año dinámico en el footer
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Manejo del formulario: Opción A (Formspree) — 100% cliente
+      // 1) Crea un endpoint en https://formspree.io, reemplaza FORM_ENDPOINT
+      // 2) ¡Listo! sin backend propio
+      const FORM_ENDPOINT = "https://formspree.io/f/xxxxabcd"; // <- reemplaza
+
+      const contactForm = document.getElementById("contactForm");
+      const formMsg = document.getElementById("formMsg");
+
+      contactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        formMsg.textContent = "Enviando…";
+
+        const data = Object.fromEntries(new FormData(contactForm).entries());
+        try {
+          const res = await fetch(FORM_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          if (res.ok) {
+            formMsg.textContent = "¡Gracias! Te responderé pronto.";
+            contactForm.reset();
+          } else {
+            formMsg.textContent =
+              "Hubo un problema al enviar. Escríbeme por WhatsApp.";
+          }
+        } catch (err) {
+          formMsg.textContent =
+            "Error de red. Intenta de nuevo o usa WhatsApp.";
+        }
+      });
+
+      // Alternativa: Opción B (EmailJS) — cliente con correo
+      // 1) Regístrate en https://www.emailjs.com/
+      // 2) Agrega su SDK y configura serviceId, templateId, publicKey
+      // 3) Envía con emailjs.send(serviceId, templateId, data)
+
+      // Micro UX: scroll suave para anclas
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          const id = a.getAttribute("href");
+          if (id.length > 1) {
+            e.preventDefault();
+            document.querySelector(id).scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
